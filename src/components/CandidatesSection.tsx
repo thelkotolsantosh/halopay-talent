@@ -13,6 +13,7 @@ import { CANDIDATE_BENEFITS, CONTACT_INFO } from '../data/recruitment';
 import type { LegalSlug } from '../data/legal';
 import {
   hasConfiguredEndpoint,
+  readFileAsBase64,
   submitFormPayload,
   type SubmissionResult,
 } from '../services/formSubmission';
@@ -59,6 +60,7 @@ const INITIAL_STATE: CandidateFormState = {
 
 export const CandidatesSection: React.FC<CandidatesSectionProps> = ({ onOpenLegal }) => {
   const [form, setForm] = useState<CandidateFormState>(INITIAL_STATE);
+  const [resumeFile, setResumeFile] = useState<File | null>(null);
   const [resumeFileName, setResumeFileName] = useState<string>('');
   const [resumeNotice, setResumeNotice] = useState<string>('');
   const [submitting, setSubmitting] = useState(false);
@@ -82,23 +84,26 @@ export const CandidatesSection: React.FC<CandidatesSectionProps> = ({ onOpenLega
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) {
+      setResumeFile(null);
       setResumeFileName('');
       setResumeNotice('');
       return;
     }
 
-    const maxSizeBytes = 5 * 1024 * 1024;
+    const maxSizeBytes = 10 * 1024 * 1024;
     if (file.size > maxSizeBytes) {
+      setResumeFile(null);
       setResumeFileName('');
-      setResumeNotice('File exceeds 5 MB limit. Please select a smaller PDF or DOCX resume.');
+      setResumeNotice('File exceeds 10 MB limit. Please select a smaller PDF or DOCX resume.');
       return;
     }
 
+    setResumeFile(file);
     setResumeFileName(file.name);
     setResumeNotice(
       endpointConfigured
-        ? `Selected: ${file.name}`
-        : `Selected locally (${file.name}). Static release does not upload files to a server — please attach this CV file when sending your email to ${CONTACT_INFO.candidateEmail}.`
+        ? `Selected: ${file.name} (${(file.size / (1024 * 1024)).toFixed(2)} MB) — will be saved to Google Drive & emailed on submit.`
+        : `Selected locally: ${file.name} (${(file.size / (1024 * 1024)).toFixed(2)} MB). Please attach this file in your email client when sending to ${CONTACT_INFO.candidateEmail}.`
     );
   };
 
@@ -106,6 +111,19 @@ export const CandidatesSection: React.FC<CandidatesSectionProps> = ({ onOpenLega
     e.preventDefault();
     setSubmitting(true);
     setCopied(false);
+
+    let resumeBase64: string | null = null;
+    let resumeMimeType: string | null = null;
+    if (endpointConfigured && resumeFile) {
+      try {
+        resumeBase64 = await readFileAsBase64(resumeFile);
+        resumeMimeType = resumeFile.type || 'application/octet-stream';
+      } catch {
+        setResumeNotice('Unable to read the selected resume file. Please re-select and try again.');
+        setSubmitting(false);
+        return;
+      }
+    }
 
     const fields: Array<[string, string]> = [
       ['Full Name', form.fullName],
@@ -135,6 +153,8 @@ export const CandidatesSection: React.FC<CandidatesSectionProps> = ({ onOpenLega
       payload: {
         ...form,
         resumeFileName: resumeFileName || null,
+        resumeMimeType,
+        resumeBase64,
         submittedAt: new Date().toISOString(),
       },
       extraEmailNote: resumeFileName
@@ -144,6 +164,19 @@ export const CandidatesSection: React.FC<CandidatesSectionProps> = ({ onOpenLega
 
     setResult(res);
     setSubmitting(false);
+
+    // If running in static-email mode (no Google Apps Script endpoint yet), immediately open the pre-filled email draft
+    if (res.status === 'prepared-for-email' && res.mailtoHref) {
+      window.location.href = res.mailtoHref;
+    }
+
+    // Reset form only on confirmed backend storage
+    if (res.status === 'confirmed') {
+      setForm(INITIAL_STATE);
+      setResumeFile(null);
+      setResumeFileName('');
+      setResumeNotice('');
+    }
   };
 
   const handleCopy = async () => {
@@ -474,7 +507,7 @@ export const CandidatesSection: React.FC<CandidatesSectionProps> = ({ onOpenLega
                 {/* Resume Selection (Client-Side Validation, Transparent Static Handling) */}
                 <div>
                   <label htmlFor="cand-resume" className="block text-xs font-semibold text-slate-700">
-                    Resume / CV Upload (PDF or DOCX — Max 5 MB)
+                    Resume / CV Upload (PDF or DOCX — Max 10 MB)
                   </label>
                   <div className="mt-1.5 rounded-md border border-dashed border-slate-300 bg-white p-4">
                     <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">

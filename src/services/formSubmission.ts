@@ -8,10 +8,19 @@ export interface SubmissionResult {
   mailtoHref?: string;
 }
 
+/**
+ * Paste your deployed Google Apps Script Web App URL here (or set VITE_CANDIDATE_FORM_ENDPOINT in .env)
+ * once deployed from google-apps-script/Code.gs to automatically save candidate profiles to Google Sheets,
+ * store CV attachments in Google Drive, and email talent@halopay.in.
+ */
+const DEFAULT_CANDIDATE_APPS_SCRIPT_URL = '';
+
 const ENDPOINTS = {
-  employer: import.meta.env.VITE_EMPLOYER_FORM_ENDPOINT as string | undefined,
-  candidate: import.meta.env.VITE_CANDIDATE_FORM_ENDPOINT as string | undefined,
-  partnership: import.meta.env.VITE_PARTNERSHIP_FORM_ENDPOINT as string | undefined,
+  employer: (import.meta.env.VITE_EMPLOYER_FORM_ENDPOINT as string | undefined) || '',
+  candidate:
+    (import.meta.env.VITE_CANDIDATE_FORM_ENDPOINT as string | undefined) ||
+    DEFAULT_CANDIDATE_APPS_SCRIPT_URL,
+  partnership: (import.meta.env.VITE_PARTNERSHIP_FORM_ENDPOINT as string | undefined) || '',
 };
 
 export function hasConfiguredEndpoint(formType: keyof typeof ENDPOINTS): boolean {
@@ -38,9 +47,28 @@ export function buildMailtoHref(to: string, subject: string, body: string): stri
 }
 
 /**
+ * Converts a File object to a Base64 string (without the data URL prefix)
+ * for direct upload to Google Apps Script -> Google Drive.
+ */
+export function readFileAsBase64(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const result = typeof reader.result === 'string' ? reader.result : '';
+      const commaIndex = result.indexOf(',');
+      resolve(commaIndex >= 0 ? result.slice(commaIndex + 1) : result);
+    };
+    reader.onerror = () => reject(new Error('Failed to read selected file.'));
+    reader.readAsDataURL(file);
+  });
+}
+
+/**
  * Backend-ready submission dispatcher.
- * - If a backend endpoint env var is configured, posts JSON and only reports confirmed submission upon an HTTP 2xx response.
- * - In the static release (no endpoint configured), honestly prepares a structured summary for direct email dispatch or clipboard copy without claiming data was stored.
+ * - If an endpoint (e.g., Google Apps Script Web App URL) is configured, posts JSON using
+ *   text/plain (CORS-safe for Apps Script) and confirms ONLY on verified HTTP 2xx + ok !== false.
+ * - If no endpoint is configured yet, prepares the formatted summary + mailto link transparently
+ *   without claiming server storage.
  */
 export async function submitFormPayload(params: {
   formType: keyof typeof ENDPOINTS;
@@ -52,14 +80,20 @@ export async function submitFormPayload(params: {
   extraEmailNote?: string;
 }): Promise<SubmissionResult> {
   const formattedSummary = buildFormattedSummary(params.summaryTitle, params.fields);
+  const emailBody = params.extraEmailNote
+    ? `${formattedSummary}\n\nNote: ${params.extraEmailNote}`
+    : formattedSummary;
+  const mailtoHref = buildMailtoHref(params.recipientEmail, params.emailSubject, emailBody);
   const endpoint = ENDPOINTS[params.formType]?.trim();
 
   if (endpoint) {
     try {
+      const isAppsScript = endpoint.includes('script.google.com');
       const response = await fetch(endpoint, {
         method: 'POST',
         headers: {
-          'Content-Type': 'application/json',
+          // text/plain avoids CORS preflight failures on Google Apps Script Web Apps
+          'Content-Type': isAppsScript ? 'text/plain;charset=utf-8' : 'application/json',
           Accept: 'application/json',
         },
         body: JSON.stringify(params.payload),
@@ -69,38 +103,53 @@ export async function submitFormPayload(params: {
         return {
           mode: 'backend',
           status: 'error',
-          message: `Submission endpoint returned HTTP ${response.status}. Your data was not confirmed as stored. You can copy or email the formatted summary below directly to ${params.recipientEmail}.`,
-          formattedSummary,
-          mailtoHref: buildMailtoHref(params.recipientEmail, params.emailSubject, formattedSummary),
+          message: `Submission endpoint returned HTTP ${response.status}. Your data was not confirmed as stored. You can send the formatted summary below directly to ${params.recipientEmail}.`,
+          formattedSummary: emailBody,
+          mailtoHref,
         };
+      }
+
+      let serverMsg = 'Confirmed: Your registration was received and saved successfully.';
+      try {
+        const json = (await response.json()) as { ok?: boolean; message?: string; error?: string };
+        if (json.ok === false) {
+          return {
+            mode: 'backend',
+            status: 'error',
+            message: `Submission could not be saved (${json.error || 'unknown error'}). Use the email option below to send directly to ${params.recipientEmail}.`,
+            formattedSummary: emailBody,
+            mailtoHref,
+          };
+        }
+        if (json.message) {
+          serverMsg = json.message;
+        }
+      } catch {
+        // Non-JSON 2xx response
       }
 
       return {
         mode: 'backend',
         status: 'confirmed',
-        message: 'Confirmed: Your submission was received by the configured recruitment endpoint.',
-        formattedSummary,
+        message: serverMsg,
+        formattedSummary: emailBody,
       };
     } catch {
       return {
         mode: 'backend',
         status: 'error',
         message: `Unable to reach the configured submission endpoint. Your data was not stored. Use the email option below to send directly to ${params.recipientEmail}.`,
-        formattedSummary,
-        mailtoHref: buildMailtoHref(params.recipientEmail, params.emailSubject, formattedSummary),
+        formattedSummary: emailBody,
+        mailtoHref,
       };
     }
   }
 
-  const emailBody = params.extraEmailNote
-    ? `${formattedSummary}\n\nNote: ${params.extraEmailNote}`
-    : formattedSummary;
-
   return {
     mode: 'static-email',
     status: 'prepared-for-email',
-    message: `Static website notice: No backend storage is connected yet, so this form has NOT been stored on a server. Your enquiry has been validated and formatted below — click "Open in Email Client" or copy the summary and send it directly to ${params.recipientEmail}.`,
+    message: `Your email client has been prompted with your pre-filled profile addressed to ${params.recipientEmail}. (Because no Google Sheets / server endpoint is linked yet, this static page does not store data on a server — if your email app didn't open automatically, click "Open in Email Client" or copy the summary below.)`,
     formattedSummary: emailBody,
-    mailtoHref: buildMailtoHref(params.recipientEmail, params.emailSubject, emailBody),
+    mailtoHref,
   };
 }

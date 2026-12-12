@@ -51,7 +51,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onNavigateHome }) => {
                 e.preventDefault();
                 handleLinkClick(item.sectionId);
               }}
-              className="text-[13.5px] font-medium text-slate-600 transition-colors hover:text-[#0B1B34]"
+              className="whitespace-nowrap text-[13px] font-medium text-slate-600 transition-colors hover:text-[#0B1B34]"
             >
               {item.label}
             </a>
@@ -59,18 +59,18 @@ export const Navbar: React.FC<NavbarProps> = ({ onNavigateHome }) => {
         </nav>
 
         {/* Desktop CTAs */}
-        <div className="hidden lg:flex items-center gap-3">
+        <div className="hidden lg:flex items-center gap-2.5 shrink-0">
           <button
             type="button"
             onClick={() => handleLinkClick('candidates')}
-            className="rounded-md border border-slate-300 bg-white px-4 py-2 text-[13px] font-semibold text-[#0B1B34] transition-colors hover:border-[#0B1B34] hover:bg-slate-50 cursor-pointer"
+            className="whitespace-nowrap rounded-md border border-slate-300 bg-white px-3.5 py-2 text-[13px] font-semibold text-[#0B1B34] transition-colors hover:border-[#0B1B34] hover:bg-slate-50 cursor-pointer"
           >
             Find Opportunities
           </button>
           <button
             type="button"
             onClick={() => handleLinkClick('employers')}
-            className="rounded-md bg-[#0B1B34] px-4 py-2 text-[13px] font-semibold text-white transition-colors hover:bg-[#1E4E8C] cursor-pointer"
+            className="whitespace-nowrap rounded-md bg-[#0B1B34] px-3.5 py-2 text-[13px] font-semibold text-white transition-colors hover:bg-[#1E4E8C] cursor-pointer"
           >
             Partner With Us
           </button>
