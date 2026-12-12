@@ -85,7 +85,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onNavigateSection }) =
           <div className="lg:col-span-6">
             <div className="relative overflow-hidden rounded-xl border border-slate-200 bg-[#0B1B34] shadow-sm">
               <img
-                src="/images/hero-workplace.jpg"
+                src="./images/hero-workplace.jpg"
                 alt="International HR and operations specialists reviewing cross-border workforce schedules in a modern European corporate facility"
                 className="aspect-[16/10] w-full object-cover"
               />

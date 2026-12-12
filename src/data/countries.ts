@@ -27,7 +27,7 @@ export const COUNTRIES: CountryProfile[] = [
     slug: 'germany',
     name: 'Germany',
     regionLabel: 'Western / Central Europe',
-    image: '/images/country-germany.jpg',
+    image: './images/country-germany.jpg',
     imageAlt: 'Modern German logistics and warehousing operations facility in daylight',
     targetIndustries: [
       'Warehousing and Logistics',
@@ -89,7 +89,7 @@ export const COUNTRIES: CountryProfile[] = [
     slug: 'czech-republic',
     name: 'Czech Republic',
     regionLabel: 'Central Europe',
-    image: '/images/country-czech.jpg',
+    image: './images/country-czech.jpg',
     imageAlt: 'Modern Central European precision manufacturing and technology park in the Czech Republic',
     targetIndustries: [
       'Manufacturing',
@@ -150,7 +150,7 @@ export const COUNTRIES: CountryProfile[] = [
     slug: 'serbia',
     name: 'Serbia',
     regionLabel: 'Southeast Europe',
-    image: '/images/country-serbia.jpg',
+    image: './images/country-serbia.jpg',
     imageAlt: 'Contemporary commercial business and logistics complex in Belgrade, Serbia',
     targetIndustries: [
       'Manufacturing',
@@ -212,7 +212,7 @@ export const COUNTRIES: CountryProfile[] = [
     slug: 'italy',
     name: 'Italy',
     regionLabel: 'Southern Europe',
-    image: '/images/country-italy.jpg',
+    image: './images/country-italy.jpg',
     imageAlt: 'Contemporary Northern Italian commercial and hospitality courtyard in daylight',
     targetIndustries: [
       'Hospitality',
@@ -274,7 +274,7 @@ export const COUNTRIES: CountryProfile[] = [
     slug: 'malta',
     name: 'Malta',
     regionLabel: 'Mediterranean / EU',
-    image: '/images/country-malta.jpg',
+    image: './images/country-malta.jpg',
     imageAlt: 'Contemporary Mediterranean hospitality and commercial waterfront in Valletta, Malta',
     targetIndustries: [
       'Hospitality',
