@@ -1,14 +1,14 @@
 /**
  * HaloPay Talent Resource — Candidate Registration Handler
- * Target Spreadsheet: https://docs.google.com/spreadsheets/d/1psBiPGdjW_JkNpHVyRnikN6WqM7kHhfCE77aqYT4lGQ/edit
+ * Target Spreadsheet: https://docs.google.com/spreadsheets/d/19WtRfMobp5ojbN5rmwGLAB0rwoJ6OyMe5zbzkjT3Slk/edit
  *
  * Actions on each submission from https://talent.halopay.in:
- * 1. Saves the uploaded Resume/CV (PDF/DOC/DOCX) to Google Drive inside "HaloPay Talent Resource - Candidate Resumes".
- * 2. Appends a structured row (including the Google Drive resume link) to the target Google Sheet.
- * 3. Sends an email notification to talent@halopay.in with all candidate details and the resume attached.
+ * 1. Saves the uploaded Resume/CV PDF/DOCX to Google Drive inside "HaloPay Talent Resource - Candidate Resumes".
+ * 2. Appends a structured row (including the Google Drive PDF link) to this Google Sheet.
+ * 3. Sends an email to talent@halopay.in with all candidate details AND the uploaded PDF/DOCX attached.
  */
 
-var SPREADSHEET_ID = '1psBiPGdjW_JkNpHVyRnikN6WqM7kHhfCE77aqYT4lGQ';
+var SPREADSHEET_ID = '19WtRfMobp5ojbN5rmwGLAB0rwoJ6OyMe5zbzkjT3Slk';
 var DRIVE_FOLDER_NAME = 'HaloPay Talent Resource - Candidate Resumes';
 var NOTIFICATION_EMAIL = 'talent@halopay.in';
 
@@ -71,7 +71,8 @@ function doPost(e) {
 
     if (data.resumeBase64 && data.resumeFileName) {
       var bytes = Utilities.base64Decode(data.resumeBase64);
-      var mimeType = data.resumeMimeType || 'application/octet-stream';
+      var lowerName = String(data.resumeFileName).toLowerCase();
+      var mimeType = data.resumeMimeType || (lowerName.endsWith('.pdf') ? 'application/pdf' : 'application/octet-stream');
       var safeName = (data.fullName || 'Candidate').replace(/[^a-zA-Z0-9_-]/g, '_');
       var filePrefix = Utilities.formatDate(new Date(), 'Asia/Kolkata', 'yyyyMMdd_HHmmss');
       var finalFileName = filePrefix + '_' + safeName + '_' + data.resumeFileName;
@@ -85,7 +86,7 @@ function doPost(e) {
     }
 
     // 2. Append row to Google Sheet
-    var ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+    var ss = SpreadsheetApp.getActiveSpreadsheet() || SpreadsheetApp.openById(SPREADSHEET_ID);
     var sheet = ss.getSheets()[0];
 
     if (sheet.getLastRow() === 0) {

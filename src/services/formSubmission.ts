@@ -13,7 +13,8 @@ export interface SubmissionResult {
  * once deployed from google-apps-script/Code.gs to automatically save candidate profiles to Google Sheets,
  * store CV attachments in Google Drive, and email talent@halopay.in.
  */
-const DEFAULT_CANDIDATE_APPS_SCRIPT_URL = '';
+const DEFAULT_CANDIDATE_APPS_SCRIPT_URL =
+  'https://script.google.com/macros/s/AKfycbxddmHhYOMr9EkawsKaEJSlaZAohb_AHMcGIun03szDJqsMDvPOxM6bfdJX0fCVZjfDBA/exec';
 
 const ENDPOINTS = {
   employer: (import.meta.env.VITE_EMPLOYER_FORM_ENDPOINT as string | undefined) || '',

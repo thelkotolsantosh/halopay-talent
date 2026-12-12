@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import {
   Check,
   CheckCircle2,
@@ -59,6 +59,7 @@ const INITIAL_STATE: CandidateFormState = {
 };
 
 export const CandidatesSection: React.FC<CandidatesSectionProps> = ({ onOpenLegal }) => {
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [form, setForm] = useState<CandidateFormState>(INITIAL_STATE);
   const [resumeFile, setResumeFile] = useState<File | null>(null);
   const [resumeFileName, setResumeFileName] = useState<string>('');
@@ -176,6 +177,9 @@ export const CandidatesSection: React.FC<CandidatesSectionProps> = ({ onOpenLega
       setResumeFile(null);
       setResumeFileName('');
       setResumeNotice('');
+      if (fileInputRef.current) {
+        fileInputRef.current.value = '';
+      }
     }
   };
 
@@ -257,8 +261,10 @@ export const CandidatesSection: React.FC<CandidatesSectionProps> = ({ onOpenLega
                   <span>
                     {endpointConfigured ? (
                       <>
-                        <strong>Live endpoint connected:</strong> Registrations are transmitted to
-                        our configured secure backend.
+                        <strong>Live registration connected:</strong> Your profile and PDF/DOCX CV
+                        are submitted directly to HaloPay Talent Resource&rsquo;s screening desk
+                        (Google Sheets, Drive backup, and{' '}
+                        <strong>{CONTACT_INFO.candidateEmail}</strong> email with CV attachment).
                       </>
                     ) : (
                       <>
@@ -520,6 +526,7 @@ export const CandidatesSection: React.FC<CandidatesSectionProps> = ({ onOpenLega
                         </span>
                       </div>
                       <input
+                        ref={fileInputRef}
                         id="cand-resume"
                         type="file"
                         accept=".pdf,.doc,.docx"
