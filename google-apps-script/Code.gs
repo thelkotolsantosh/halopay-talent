@@ -9,7 +9,8 @@
  */
 
 var SPREADSHEET_ID = '19WtRfMobp5ojbN5rmwGLAB0rwoJ6OyMe5zbzkjT3Slk';
-var DRIVE_FOLDER_NAME = 'HaloPay Talent Resource - Candidate Resumes';
+var DRIVE_FOLDER_ID = '1ka1lyxsEbiGz7D7U8q3wzXS4Fgi7K1uI';
+var DRIVE_FOLDER_NAME = 'Candiates Resumes';
 var NOTIFICATION_EMAIL = 'talent@halopay.in';
 
 var HEADERS = [
@@ -33,12 +34,19 @@ var HEADERS = [
   'Privacy Consent Confirmed'
 ];
 
-function getOrCreateFolder_(folderName) {
-  var folders = DriveApp.getFoldersByName(folderName);
+function getTargetFolder_() {
+  if (DRIVE_FOLDER_ID) {
+    try {
+      return DriveApp.getFolderById(DRIVE_FOLDER_ID);
+    } catch (e) {
+      // Fallback to creating/finding by name if folder ID is inaccessible
+    }
+  }
+  var folders = DriveApp.getFoldersByName(DRIVE_FOLDER_NAME);
   if (folders.hasNext()) {
     return folders.next();
   }
-  return DriveApp.createFolder(folderName);
+  return DriveApp.createFolder(DRIVE_FOLDER_NAME);
 }
 
 function jsonResponse_(obj) {
@@ -78,7 +86,7 @@ function doPost(e) {
       var finalFileName = filePrefix + '_' + safeName + '_' + data.resumeFileName;
 
       var blob = Utilities.newBlob(bytes, mimeType, finalFileName);
-      var folder = getOrCreateFolder_(DRIVE_FOLDER_NAME);
+      var folder = getTargetFolder_();
       var file = folder.createFile(blob);
       driveUrl = file.getUrl();
       savedFileName = finalFileName;
