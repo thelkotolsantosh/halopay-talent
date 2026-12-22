@@ -44,7 +44,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onNavigateSection }) =
             </div>
 
             <h1 className="mt-6 text-3xl font-bold tracking-tight text-[#0B1B34] sm:text-4xl lg:text-[46px] lg:leading-[1.12]">
-              Connecting Indian Talent with Global Career Opportunities.
+              Indian Talent Sourcing for European Employers
             </h1>
 
             <p className="mt-5 max-w-xl text-base leading-relaxed text-slate-600 sm:text-[17px]">
