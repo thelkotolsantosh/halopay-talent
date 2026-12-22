@@ -149,6 +149,15 @@ export const Footer: React.FC<FooterProps> = ({
                   {CONTACT_INFO.candidateEmail}
                 </a>
               </li>
+              <li>
+                <span className="block text-slate-500">Reviews &amp; suggestions:</span>
+                <a
+                  href="mailto:help@halopay.in?subject=HaloPay%20Talent%20feedback"
+                  className="font-medium text-slate-200 transition-colors hover:text-white break-all"
+                >
+                  help@halopay.in
+                </a>
+              </li>
             </ul>
           </div>
 
