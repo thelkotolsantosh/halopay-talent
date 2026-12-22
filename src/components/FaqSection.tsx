@@ -64,7 +64,7 @@ export const FaqSection: React.FC = () => {
   const renderTextWithLinks = (text: string) => {
     // Turn official HaloPay emails, phone, and website into clickable links cleanly
     const parts = text.split(
-      /(partnerships@halopay\.in|talent@halopay\.in|\+91 8074326739|https:\/\/talent\.halopay\.in)/g
+      /(partnerships@halopay\.in|talent@halopay\.in|\+91 8019542500|https:\/\/talent\.halopay\.in)/g
     );
     return parts.map((part, idx) => {
       if (part === 'partnerships@halopay.in' || part === 'talent@halopay.in') {
@@ -78,11 +78,11 @@ export const FaqSection: React.FC = () => {
           </a>
         );
       }
-      if (part === '+91 8074326739') {
+      if (part === '+91 8019542500') {
         return (
           <a
             key={idx}
-            href="tel:+918074326739"
+            href="tel:+918019542500"
             className="font-semibold text-[#0B1B34] underline underline-offset-2 hover:text-[#1E4E8C]"
           >
             {part}

@@ -272,7 +272,7 @@ export const FAQ_ITEMS: FaqItem[] = [
     ],
     bullets: [
       'Contact Person: Santosh T',
-      'Phone: +91 8074326739',
+      'Phone: +91 8019542500',
       'International Partnerships: partnerships@halopay.in',
       'Candidate Recruitment: talent@halopay.in',
       'Website: https://talent.halopay.in',

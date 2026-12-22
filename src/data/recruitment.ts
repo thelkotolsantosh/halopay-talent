@@ -7,8 +7,8 @@ export const CONTACT_INFO = {
   website: 'https://talent.halopay.in',
   partnershipsEmail: 'partnerships@halopay.in',
   candidateEmail: 'talent@halopay.in',
-  phoneDisplay: '+91 8074326739',
-  phoneHref: 'tel:+918074326739',
+  phoneDisplay: '+91 8019542500',
+  phoneHref: 'tel:+918019542500',
   linkedinUrl: 'https://www.linkedin.com',
   enquiryFormUrl:
     'https://docs.google.com/forms/d/e/1FAIpQLSf-uSt_UJwX1pwHqoWEVP5pqG31W1ePnZvTYmifHqmiIXVhUQ/viewform?usp=dialog',

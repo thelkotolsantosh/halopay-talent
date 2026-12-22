@@ -57,7 +57,7 @@ export const LEGAL_DOCUMENTS: Record<LegalSlug, LegalDocument> = {
       {
         heading: '5. Your Rights & Contact',
         paragraphs: [
-          'You may request access to, correction of, or deletion of personal information previously emailed to us by writing to talent@halopay.in (candidates) or partnerships@halopay.in (employers), or by calling +91 8074326739.',
+          'You may request access to, correction of, or deletion of personal information previously emailed to us by writing to talent@halopay.in (candidates) or partnerships@halopay.in (employers), or by calling +91 8019542500.',
         ],
       },
     ],
@@ -182,7 +182,7 @@ export const LEGAL_DOCUMENTS: Record<LegalSlug, LegalDocument> = {
       {
         heading: '5. Statutory Compliance',
         paragraphs: [
-          'All international recruitment coordination must adhere to applicable Indian emigration and overseas recruitment requirements as well as destination-country employment, labour, and immigration laws. For verification or compliance enquiries, contact partnerships@halopay.in or call +91 8074326739.',
+          'All international recruitment coordination must adhere to applicable Indian emigration and overseas recruitment requirements as well as destination-country employment, labour, and immigration laws. For verification or compliance enquiries, contact partnerships@halopay.in or call +91 8019542500.',
         ],
       },
     ],
