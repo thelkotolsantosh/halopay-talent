@@ -69,10 +69,10 @@ export default function App() {
       document.title = `${doc.title} | HaloPay Talent Resource`;
       metaDesc?.setAttribute('content', doc.subtitle);
     } else {
-      document.title = 'HaloPay Talent Resource | International Recruitment & Overseas Staffing';
+      document.title = 'Indian Talent Sourcing for Europe | HaloPay Talent';
       metaDesc?.setAttribute(
         'content',
-        'HaloPay Talent Resource connects Indian candidates with international employers and recruitment partners across Germany, Czech Republic, Serbia, Italy, and Malta.'
+        'HaloPay Talent Resource helps European employers and recruitment partners source, screen, and prepare Indian candidates for overseas roles.'
       );
     }
   }, [view]);
